@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tienes una invitación">
 <meta property="og:description" content="Hay algo especial que queremos contarte. Ábrela aquí.">
-<meta property="og:image" content="https://harwinblandon.github.io/matrimonio-civil/invitacion.jpg">
+<meta property="og:image" content="https://harwinblandon.github.io/invitacion/invitacion.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -310,7 +310,7 @@ function ics(){
     `DTSTART:${utc(start)}`,`DTEND:${utc(end)}`,`SUMMARY:${e(titulo)}`,`DESCRIPTION:${e(detalle)}`,`LOCATION:${e(donde)}`,`URL:${presencial ? "" : C.enlaceVideo}`,
     "BEGIN:VALARM","TRIGGER:-PT15M","ACTION:DISPLAY","DESCRIPTION:Ya casi empieza","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([txt], {type:"text/calendar"})); a.download = "matrimonio-civil.ics"; a.click();
+  a.href = URL.createObjectURL(new Blob([txt], {type:"text/calendar"})); a.download = "invitacion.ics"; a.click();
 }
 const cal = `<div class="actions"><a href="${esc(gcal)}" target="_blank" rel="noopener">Google Calendar</a><button type="button" data-ics>iPhone / Outlook</button></div>`;
 
