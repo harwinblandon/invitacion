@@ -26,6 +26,7 @@ const CONFIG = {
   novios: ["Harwin", "Estefania"],
   logo: "logo/logo-negro.svg",            // logo completo (monograma + nombres + fecha)
   monograma: "logo/monograma-negro.svg",  // solo las iniciales (portada)
+  brillo: "negro",                        // acabado metalizado al inclinar: "negro", "oro", "plata" o "no"
 
   // Hora de inicio y fin CON zona horaria (-05:00 = Colombia)
   inicio: "2026-12-04T16:00:00-05:00",    // viernes 4 de diciembre, 4:00 p. m.
@@ -67,6 +68,25 @@ section{padding:60px 0;border-bottom:1px solid var(--line)}
 .mono i{font-size:.6em;margin:0 .12em;vertical-align:.18em}
 .logo{width:min(200px,52vw);margin:0 auto}
 .logo img{width:100%;display:block}
+
+/* Brillo metalizado: el degradado se recorta con la forma exacta del logo y se mueve con la inclinación */
+.foil{position:relative;display:block}
+.foil > img{width:100%;display:block}
+.foil > i{display:none}
+@supports ((mask-image:url(x.svg)) or (-webkit-mask-image:url(x.svg))){
+  .foil.on > img{opacity:0}
+  .foil.on > i{display:block;position:absolute;inset:0;
+    -webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;
+    background:var(--metal);background-size:260% 260%;
+    background-position:calc(var(--fx,.5) * 100%) calc(var(--fy,.5) * 100%)}
+}
+:root{
+  --metal-negro:linear-gradient(115deg,#1c1a18 0%,#1c1a18 42%,#3d3833 46%,#8a8279 49%,#d6cfc4 50%,#8a8279 51%,#3d3833 54%,#1c1a18 58%,#1c1a18 100%);
+  --metal-oro:linear-gradient(115deg,#7d5f2c 0%,#b8924c 16%,#e9d39a 28%,#9c7a3e 38%,#c9a45c 44%,#fff4d2 50%,#c9a45c 56%,#8a6a34 66%,#d8bb76 78%,#f2e2b0 88%,#8a6a34 100%);
+  --metal-plata:linear-gradient(115deg,#55524f 0%,#8c8985 16%,#d9d6d1 28%,#77736f 38%,#a9a5a0 44%,#ffffff 50%,#a9a5a0 56%,#6b6763 66%,#c3bfba 78%,#eeebe6 88%,#5d5a56 100%);
+  --metal:var(--metal-negro);
+}
+body.m-oro{--metal:var(--metal-oro)} body.m-plata{--metal:var(--metal-plata)}
 .names{font:400 clamp(15px,4vw,18px)/1.4 var(--serif);letter-spacing:.42em;padding-left:.42em;text-transform:uppercase}
 .names i{text-transform:none;letter-spacing:0;margin:0 .9em 0 .4em}
 .date{font:400 clamp(15px,4vw,18px) var(--serif);letter-spacing:.34em;padding-left:.34em;margin-top:6px;font-variant-numeric:lining-nums}
@@ -177,7 +197,7 @@ body.gen #gen{display:block}
 
   <footer class="reveal">
     <p class="sign">Con todo nuestro cariño,</p>
-    <img class="sig" src="logo/nombres-negro.svg" alt="Harwin &amp; Estefania">
+    <img class="sig" id="sig" src="logo/nombres-negro.svg" alt="Harwin &amp; Estefania">
   </footer>
 </main>
 
@@ -224,8 +244,14 @@ const horaLocal = otraZona ? fmt(start, {weekday:"long", hour:"numeric", minute:
 /* ---------- Portada ---------- */
 const alt = `${N[0]} & ${N[1]}`;
 const textMono = `<div class="mono">${esc(N[0][0])}<i>&amp;</i>${esc(N[1][0])}</div>`;
-$("logo0").innerHTML = C.monograma ? `<img src="${esc(C.monograma)}" alt="${esc(alt)}">` : textMono;
-$("logo1").innerHTML = C.logo ? `<img src="${esc(C.logo)}" alt="${esc(alt)} · ${esc(fmt(start,{day:"numeric",month:"long",year:"numeric"},TZ))}">` : textMono;
+const foil = (src, alt) => `<span class="foil on" style="--m:url('${esc(src)}')"><img src="${esc(src)}" alt="${esc(alt)}"><i></i></span>`;
+$("logo0").innerHTML = C.monograma ? foil(C.monograma, alt) : textMono;
+$("logo1").innerHTML = C.logo ? foil(C.logo, `${alt} · ${fmt(start,{day:"numeric",month:"long",year:"numeric"},TZ)}`) : textMono;
+$("sig").outerHTML = foil($("sig").getAttribute("src"), alt).replace('class="foil on"', 'class="foil on sig"');
+// Acabado: CONFIG.brillo o ?brillo=oro|plata|negro|no (para probar)
+const brillo = qs.get("brillo") || C.brillo || "negro";
+if (brillo === "no") document.querySelectorAll(".foil").forEach(f => f.classList.remove("on"));
+else document.body.classList.add("m-" + brillo);
 $("to").textContent = G.n ? G.n : (plural ? "Para ustedes" : "Para ti");
 $("names").innerHTML = `${esc(N[0])}<i>&amp;</i>${esc(N[1])}`;
 $("dateLine").textContent = fmt(start, {day:"2-digit", month:"2-digit", year:"numeric"}, TZ).split("/").join(" . ");
@@ -312,9 +338,47 @@ function tick(){
 
 /* ---------- Arranque ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.12});
-function open(){
+function reveal(){
   $("cover").classList.add("gone"); document.body.classList.remove("closed");
   document.querySelectorAll(".reveal").forEach((el, i) => { if (el.closest(".hero")) setTimeout(() => el.classList.add("in"), 500 + i*260); else io.observe(el); });
+}
+
+/* ---------- Brillo: inclinación del celular, mouse o destello automático ---------- */
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let tx = .5, ty = .5, cx = -.2, cy = .5, lastInput = -1e9, sweepAt = -1e9;
+const clamp = v => Math.max(-.25, Math.min(1.25, v));
+function onTilt(e){
+  if (e.gamma == null) return;
+  tx = clamp(.5 - e.gamma / 40);            // izquierda/derecha
+  ty = clamp(.5 - (e.beta - 45) / 70);      // adelante/atrás (45° = como se sostiene)
+  lastInput = performance.now();
+}
+addEventListener("deviceorientation", onTilt);
+addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; tx = clamp(1.1 - e.clientX / innerWidth * 1.2); ty = clamp(1 - e.clientY / innerHeight); lastInput = performance.now(); });
+function shine(t){
+  let x, y;
+  const s = (t - sweepAt) / 1300;                       // destello al tocar "Abrir"
+  if (s >= 0 && s < 1) { const k = s*s*(3-2*s); x = 1.25 - k*1.5; y = .5; cx = x; cy = y; }
+  else if (t - lastInput < 2500) { x = tx; y = ty; }    // el usuario está inclinando / moviendo
+  else {                                                // sin movimiento: un destello suave cada 7 s
+    const p = (t % 7000) / 7000;
+    x = p < .3 ? 1.25 - (p / .3) * 1.5 : -.25; y = .5;
+    if (p < .02) cx = x;
+  }
+  cx += (x - cx) * .09; cy += (y - cy) * .09;
+  document.documentElement.style.setProperty("--fx", cx.toFixed(4));
+  document.documentElement.style.setProperty("--fy", cy.toFixed(4));
+  requestAnimationFrame(shine);
+}
+if (qs.has("fx")) { tx = cx = +qs.get("fx"); ty = cy = .5; lastInput = 1e12; }   // prueba: reflejo fijo
+if (!still && brillo !== "no") requestAnimationFrame(shine);
+
+async function open(){
+  // iPhone pide permiso para leer la inclinación; solo se puede pedir al tocar un botón
+  try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch(_) {}
+  if (still) return reveal();
+  sweepAt = performance.now();
+  setTimeout(reveal, 1050);
 }
 
 if (qs.has("generar")) {
@@ -333,7 +397,7 @@ if (qs.has("generar")) {
   $("gCopy").onclick = () => navigator.clipboard.writeText($("gOut").textContent).then(() => { $("gCopy").textContent = "¡Copiado!"; setTimeout(() => $("gCopy").textContent = "Copiar link", 1500); });
 } else {
   $("openBtn").onclick = open;
-  if (qs.has("abierta")) open();
+  if (qs.has("abierta")) reveal();
   tick(); setInterval(tick, 1000);
   document.addEventListener("click", e => { if (e.target.matches("[data-ics]")) ics(); });
 }
