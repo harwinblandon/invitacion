@@ -109,6 +109,9 @@ body.m-oro{--metal:var(--metal-oro)} body.m-plata{--metal:var(--metal-plata)}
 @keyframes pulse{50%{opacity:.35}}
 
 .lead{font:300 clamp(21px,5.2vw,25px)/1.5 var(--serif)}
+/* renglones equilibrados: sin palabras sueltas al final de un párrafo */
+.lead,.sub,.status,.steps .p,.note{text-wrap:pretty}
+.big,.steps h3,#cover .to{text-wrap:balance}
 .lead + .lead{margin-top:18px}
 .lead em{color:var(--ink)}
 .big{font:300 clamp(40px,11vw,60px)/1.05 var(--serif);margin:14px 0 4px}
@@ -236,10 +239,12 @@ const plural = presencial || /^(familia|flia|tíos|tios|abuelos|primos|papás|pa
 /* ---------- Fechas ---------- */
 const TZ = "America/Bogota";
 const fmt = (d, o, tz) => d.toLocaleString("es", Object.assign(tz ? {timeZone:tz} : {}, o));
-const hora = fmt(start, {hour:"numeric", minute:"2-digit", hour12:true}, TZ);
+const nb = s => s.replace(/\s/g, " ");   // "4:00 p. m." nunca se parte en dos renglones
+const horaRaw = fmt(start, {hour:"numeric", minute:"2-digit", hour12:true}, TZ);
+const hora = nb(horaRaw);
 const diaSemana = fmt(start, {weekday:"long"}, TZ);
-const otraZona = fmt(start, {hour:"numeric", minute:"2-digit", hour12:true}) !== hora;
-const horaLocal = otraZona ? fmt(start, {weekday:"long", hour:"numeric", minute:"2-digit", hour12:true}) : "";
+const otraZona = fmt(start, {hour:"numeric", minute:"2-digit", hour12:true}) !== horaRaw;
+const horaLocal = otraZona ? fmt(start, {weekday:"long"}) + " " + nb(fmt(start, {hour:"numeric", minute:"2-digit", hour12:true})) : "";
 
 /* ---------- Portada ---------- */
 const alt = `${N[0]} & ${N[1]}`;
@@ -266,7 +271,7 @@ $("msg").innerHTML = presencial ? `
  : `
   <p class="eb">Matrimonio civil</p><div class="rule"></div>
   <p class="lead">La sala donde celebraremos nuestro matrimonio civil es pequeña y, por cuestiones de espacio, solo permite unas pocas personas.</p>
-  <p class="lead">Pero ${tu.eres} parte de este día y no queremos celebrarlo sin ${plural ? "ustedes" : "ti"}, así que ${tu.te} reservamos un lugar en primera fila: <em>${tu.tu} pantalla.</em></p>`;
+  <p class="lead">Pero ${tu.eres} parte de este día y no queremos celebrarlo sin ${plural ? "ustedes" : "ti"}, así que ${tu.te} reservamos un lugar en primera&nbsp;fila: <em>${tu.tu}&nbsp;pantalla.</em></p>`;
 
 /* ---------- Cuándo ---------- */
 $("dayBig").innerHTML = `${esc(fmt(start,{day:"numeric"},TZ))} de <em>${esc(fmt(start,{month:"long"},TZ))}</em>`;
@@ -292,8 +297,8 @@ const cal = `<div class="actions"><a href="${esc(gcal)}" target="_blank" rel="no
 
 /* ---------- Cómo acompañarnos ---------- */
 const S = plural
-  ? ["Agéndenlo", "Conéctense 10 minutos antes", "Tengan una copa a la mano", "Pónganse elegantes"]
-  : ["Agéndalo", "Conéctate 10 minutos antes", "Ten una copa a la mano", "Ponte elegante"];
+  ? ["Agéndenlo", "Conéctense 10 minutos antes", "Tengan una copa a la mano", "Pónganse elegantes"]
+  : ["Agéndalo", "Conéctate 10 minutos antes", "Ten una copa a la mano", "Ponte elegante"];
 const steps = presencial ? [
   ["Agéndenlo", `Un recordatorio para no olvidar la hora.${cal}`],
   ["Dónde", `${esc(C.lugar)} · ${esc(C.direccion)}${C.mapa ? `<div class="actions"><a href="${esc(C.mapa)}" target="_blank" rel="noopener">Cómo llegar</a></div>` : ""}`],
