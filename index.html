@@ -179,7 +179,7 @@ body.gen #gen{display:block}
       <div class="row"><span id="passNo"></span><span id="admits"></span></div>
       <div class="mono-wrap" id="mono"></div>
       <div class="center">
-        <p class="lbl">Invitado</p>
+        <p class="lbl">Un lugar reservado para</p>
         <p class="guest" id="guest"></p>
       </div>
       <button class="openbtn" id="openBtn"><span>Abrir pase</span><b>→</b></button>
@@ -258,7 +258,7 @@ const alt = `${N[0]} & ${N[1]}`;
 const foil = (src, a) => `<span class="foil on" style="--m:url('${esc(src)}')"><img src="${esc(src)}" alt="${esc(a)}"><i></i></span>`;
 $("mono").innerHTML = foil(C.monograma, alt);
 $("names").innerHTML = `<div class="names">${foil(C.nombres, alt)}</div>`;
-$("guest").textContent = G.n || (plural ? "Para ustedes" : "Para ti");
+$("guest").textContent = G.n || (plural ? "ustedes" : "ti");
 $("hint").textContent = plural ? "Tienen un pase" : "Tienes un pase";
 const brillo = qs.get("brillo") || C.brillo || "negro";
 if (brillo === "no") document.querySelectorAll(".foil").forEach(f => f.classList.remove("on"));
