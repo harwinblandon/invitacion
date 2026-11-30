@@ -86,7 +86,9 @@ body:has(.ticket:not(.open)){justify-content:center;padding-bottom:12vh}
 .row{display:flex;justify-content:space-between;align-items:center;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
 .mono-wrap{width:118px;margin:20px auto 18px}
 .lbl{font:500 9.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--grey)}
-.guest{font:italic 400 26px/1.15 var(--serif);margin-top:4px;text-wrap:balance}
+/* opsz bajo = versión de la letra para tamaños pequeños: trazos finos más firmes (la barra de la "t" se ve en el celular) */
+.guest{font:italic 500 27px/1.15 var(--serif);font-variation-settings:"opsz" 14;margin-top:4px;text-wrap:balance}
+.title,.grid b,.msg,.status{font-variation-settings:"opsz" 14}
 .center{text-align:center}
 
 /* Parte que se despliega */
@@ -249,9 +251,11 @@ const horaLocal = otraZona ? nb(fmt(start, {weekday:"short", hour:"numeric", min
 const p2 = n => String(n).padStart(2, "0");
 
 /* ---------- Cara del boleto ---------- */
-// número de pase estable por invitado (derivado del nombre)
-let h = 7; for (const ch of (G.n || "general")) h = (h * 31 + ch.charCodeAt(0)) % 997;
-const pase = String(1 + h % 199).padStart(3, "0");
+// número de pase: aleatorio para cada persona que abre la invitación, y se conserva en su celular
+let h;
+try { h = +localStorage.getItem("pase-he") || 0; } catch(_) { h = 0; }
+if (!h) { h = 1 + Math.floor(Math.random() * 199); try { localStorage.setItem("pase-he", h); } catch(_) {} }
+const pase = String(h).padStart(3, "0");
 $("passNo").textContent = `Pase Nº ${pase}`;
 $("admits").textContent = plural ? "Fila 1 · Familia" : "Fila 1";
 const alt = `${N[0]} & ${N[1]}`;
