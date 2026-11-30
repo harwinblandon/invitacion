@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="logo/monograma-negro.svg" type="image/svg+xml">
 
 <script>
@@ -25,7 +25,6 @@
    ============================================================ */
 const CONFIG = {
   novios: ["Harwin", "Estefania"],
-  logo: "logo/logo-negro.svg",            // logo completo (monograma + nombres + fecha)
   monograma: "logo/monograma-negro.svg",  // solo las iniciales
   nombres: "logo/nombres-negro.svg",      // "HARWIN & ESTEFANIA" con la letra del logo
   brillo: "negro",                        // acabado metalizado al inclinar: "negro", "oro", "plata" o "no"
@@ -48,124 +47,91 @@ const CONFIG = {
 </script>
 
 <style>
-/* ===== Editorial: blanco y negro, didona gigante, composición asimétrica ===== */
+/* ===== Boleto de primera fila ===== */
 :root{
-  --paper:#f6f5f1; --ink:#111; --grey:#6f6c66; --hair:#111;
-  --display:"Bodoni Moda", "Didot", "Bodoni 72", serif;
+  --desk:#e7e3dc; --card:#fbfaf7; --ink:#141312; --grey:#7c776f; --rule:#d8d3ca;
+  --serif:"Bodoni Moda", "Didot", serif;
   --sans:"Instrument Sans", "Helvetica Neue", Arial, sans-serif;
-  --pad:clamp(20px,6vw,44px);
+  --mono:"DM Mono", ui-monospace, Menlo, monospace;
+  --w:min(360px, calc(100vw - 40px));
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-body.closed{overflow:hidden}
-a{color:inherit}
-.wrap{max-width:760px;margin:0 auto;padding:0 var(--pad)}
+body{min-height:100svh;background:var(--desk);color:var(--ink);font:400 14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;align-items:center;padding:clamp(24px,6vh,56px) 0 48px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.55),transparent 60%)}
 
-/* Cabecera tipo revista */
-.mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 12px;border-bottom:1px solid var(--hair);
-  font:500 10.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
-.mast img{height:24px;width:auto;display:block}
-.mast span:last-child{text-align:right}
-.label{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--hair);padding-top:10px;
-  font:500 10.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
-.label i{font:italic 400 13px var(--display);letter-spacing:0;text-transform:none;color:var(--grey)}
+body:has(.ticket:not(.open)){justify-content:center;padding-bottom:12vh}
+.hint{position:relative;font:500 10px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--grey);margin-bottom:16px;text-align:center}
 
-.d{font-family:var(--display);font-optical-sizing:auto}
-.it{font-style:italic}
+/* El boleto */
+.scene{perspective:1000px;width:var(--w);position:relative}
+.ticket{position:relative;width:100%;transform-style:preserve-3d;transition:transform .25s ease-out;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.08)) drop-shadow(0 14px 22px rgba(40,30,20,.16))}
+.part{position:relative;background:var(--card);padding:22px 22px}
+.part.top{border-radius:14px 14px 0 0;padding-bottom:20px}
+.part.stub{border-radius:0 0 14px 14px}
+.ticket:not(.open) .part.top{border-radius:14px;transition:border-radius 0s .1s}
+/* textura de papel */
+.part::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* Aparición */
-.rv{opacity:0;transform:translateY(22px);transition:opacity 1.1s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1)}
-.rv.in{opacity:1;transform:none}
-.line{transform:scaleX(0);transform-origin:left;transition:transform 1.4s cubic-bezier(.7,0,.2,1)}
-.in .line,.line.in{transform:none}
+/* Troquel: muescas laterales + línea punteada */
+.perf{position:relative;height:22px;background:
+  radial-gradient(circle at 0 50%,transparent 11px,var(--card) 11.5px) left/51% 100% no-repeat,
+  radial-gradient(circle at 100% 50%,transparent 11px,var(--card) 11.5px) right/51% 100% no-repeat}
+.perf::before{content:"";position:absolute;left:18px;right:18px;top:50%;border-top:1.5px dashed var(--rule)}
 
-/* ---------- Portada (antes de abrir) ---------- */
-#cover{position:fixed;inset:0;z-index:40;background:var(--paper);display:flex;flex-direction:column;overflow:hidden;
-  padding:0 var(--pad) max(28px,env(safe-area-inset-bottom));transition:transform 1.1s cubic-bezier(.7,0,.2,1),visibility 0s linear 1.1s}
-#cover.gone{transform:translateY(-100%);visibility:hidden}
-#cover .mast{animation:up 1s ease both}
-.cover-mono{position:relative;flex:1;min-height:0}
-.cover-mono .foil{position:absolute;right:-22%;top:6%;height:88%;width:auto;aspect-ratio:690/700;animation:up 1.6s cubic-bezier(.2,.7,.2,1) .15s both}
-.cover-mono .foil img{height:100%;width:auto}
-.cover-txt{animation:up 1.2s cubic-bezier(.2,.7,.2,1) .7s both}
-.cover-txt small{display:block;font:500 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
-.cover-txt h1{font:italic 400 clamp(44px,14vw,92px)/.95 var(--display);letter-spacing:-.02em;text-wrap:balance}
-.cover-txt p{font:400 clamp(19px,5vw,24px)/1.3 var(--display);margin-top:12px}
-.openbtn{appearance:none;background:none;border:0;border-top:1px solid var(--hair);width:100%;margin-top:22px;padding:16px 0 4px;cursor:pointer;
-  display:flex;justify-content:space-between;align-items:center;font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
-.openbtn b{font:400 30px/1 var(--display);transition:transform .4s}
-.openbtn:hover b{transform:translateX(6px)}
-@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.row{display:flex;justify-content:space-between;align-items:center;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+.mono-wrap{width:118px;margin:20px auto 18px}
+.lbl{font:500 9.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--grey)}
+.guest{font:italic 400 26px/1.15 var(--serif);margin-top:4px;text-wrap:balance}
+.center{text-align:center}
 
-/* ---------- 1 · Portada interior: la fecha gigante ---------- */
-.p1{min-height:100svh;display:flex;flex-direction:column;padding-bottom:28px}
-.dates{margin-top:clamp(18px,5vh,40px)}
-.num{display:block;font:400 clamp(150px,47vw,340px)/.8 var(--display);letter-spacing:-.05em;font-variant-numeric:lining-nums}
-.row2{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:.1em}
-.side{flex:0 1 44%;font:500 10.5px/1.6 var(--sans);letter-spacing:.1em;text-transform:uppercase;border-top:1px solid var(--hair);padding-top:8px;margin-bottom:.6em}
-.side em{display:block;font:italic 400 21px/1.15 var(--display);letter-spacing:0;text-transform:none;margin-top:6px}
-.headline{margin-top:auto;padding-top:22px;border-top:1px solid var(--hair)}
-.headline h2{font:italic 400 clamp(56px,17vw,120px)/.9 var(--display);letter-spacing:-.03em}
-.headline .names{width:min(86%,420px);margin-top:18px}
+/* Parte que se despliega */
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows 1.1s cubic-bezier(.7,0,.2,1)}
+.fold > div{overflow:hidden;min-height:0}
+.ticket.open .fold{grid-template-rows:1fr}
+.openbtn{appearance:none;width:100%;border:0;background:var(--ink);color:var(--card);cursor:pointer;margin-top:18px;padding:15px 18px;border-radius:8px;
+  display:flex;justify-content:space-between;align-items:center;font:600 11px var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.openbtn b{font:400 18px/1 var(--sans)}
+.ticket.open .openbtn{display:none}
 
-/* ---------- 2 · La noticia ---------- */
-section{padding:56px 0 8px}
-.story{font:400 clamp(21px,5.6vw,26px)/1.38 var(--display);margin-top:26px;text-wrap:pretty;hyphens:manual}
-.story::first-letter{float:left;font:400 5.1em/.78 var(--display);margin:.06em .08em 0 -.04em}
-.quote{margin:40px 0 8px;position:relative;padding-left:2px}
-.quote q{display:block;font:italic 400 clamp(36px,11vw,64px)/1.02 var(--display);letter-spacing:-.02em;quotes:none;text-wrap:balance}
-.quote{border-left:1px solid var(--hair);padding-left:18px}
-.quote cite{display:block;font:500 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;font-style:normal;margin-top:16px}
+.title{font:400 30px/1.05 var(--serif);letter-spacing:-.01em}
+.title em{font-style:italic}
+.names{width:72%;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;border-top:1px solid var(--rule)}
+.grid div{padding:10px 0 10px;border-bottom:1px solid var(--rule)}
+.grid div:not(:nth-child(3n+1)){padding-left:12px;border-left:1px solid var(--rule)}
+.grid b{display:block;font:500 15px/1.25 var(--serif);margin-top:3px;font-variant-numeric:lining-nums}
+.grid .wide{grid-column:span 3;padding-left:0!important;border-left:0!important}
+.msg{font:400 15px/1.55 var(--serif);margin-top:16px;color:#2a2826;text-wrap:pretty}
+.msg em{font-style:italic}
+.count{margin-top:14px;font:400 11px var(--mono);letter-spacing:.08em;color:var(--grey);display:flex;justify-content:space-between;border-top:1px solid var(--rule);padding-top:10px}
+.count span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
 
-/* ---------- 3 · Faltan ---------- */
-.left{display:flex;align-items:flex-end;gap:14px;margin-top:16px}
-.left .big{font:400 clamp(150px,46vw,300px)/.8 var(--display);letter-spacing:-.06em;font-variant-numeric:lining-nums}
-.left .unit{font:italic 400 clamp(30px,8vw,48px)/1 var(--display);padding-bottom:.25em}
-.clock{display:flex;gap:22px;margin-top:18px;border-top:1px solid var(--hair);padding-top:10px;font:500 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
-.clock b{display:block;font:400 26px/1.1 var(--display);letter-spacing:0;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
-.when{font:400 18px/1.5 var(--display);margin-top:18px}
-.when span{color:var(--grey)}
+.enter{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--ink);color:var(--card);text-decoration:none;
+  padding:16px 18px;border-radius:8px;font:600 11px var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.enter b{font:400 18px/1 var(--sans)}
+.enter.live{animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(20,19,18,.12)}}
+.status{font:italic 400 14px/1.4 var(--serif);color:var(--grey);margin-top:10px;text-align:center;min-height:20px}
+.status.on{color:var(--ink)}
+.links{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin-top:10px}
+.links a,.links button{appearance:none;background:none;border:0;border-bottom:1px solid var(--rule);padding:2px 0;cursor:pointer;color:var(--ink);text-decoration:none;
+  font:500 10px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.terms{margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)}
+.terms ol{list-style:none;counter-reset:t;margin-top:6px}
+.terms li{counter-increment:t;display:grid;grid-template-columns:18px 1fr;font-size:12px;line-height:1.45;color:#4a4743;padding:3px 0;text-wrap:pretty}
+.terms li::before{content:counter(t) ".";font:500 11px var(--mono);color:var(--grey)}
+.barcode{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px}
+.barcode svg{height:30px;width:58%}
+.barcode span{font:400 9.5px var(--mono);letter-spacing:.1em;color:var(--grey);text-align:right}
 
-/* ---------- 4 · Cómo acompañarnos (como un índice) ---------- */
-.idx{list-style:none;margin-top:14px}
-.idx li{display:grid;grid-template-columns:54px 1fr;gap:0 10px;padding:20px 0;border-bottom:1px solid var(--hair)}
-.idx li:last-child{border:0}
-.idx .n{font:italic 400 34px/1 var(--display)}
-.idx h3{font:400 clamp(24px,6.6vw,32px)/1.05 var(--display);letter-spacing:-.01em;text-wrap:balance}
-.idx p{color:#3d3b37;margin-top:8px;max-width:46ch;text-wrap:pretty}
-.links{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:12px}
-.links a,.links button{appearance:none;background:none;border:0;border-bottom:1px solid var(--hair);padding:2px 0;cursor:pointer;
-  font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.sign{font:italic 400 15px var(--serif);color:var(--grey);margin-top:22px;text-align:center;position:relative}
 
-/* ---------- 5 · Página negra: entrar ---------- */
-.dark{background:var(--ink);color:var(--paper);margin-top:56px;padding:0 0 56px}
-.dark .mast,.dark .label{border-color:var(--paper)}
-.dark .mast img{filter:invert(1)}
-.dark h2{font:italic 400 clamp(64px,20vw,140px)/.86 var(--display);letter-spacing:-.03em;margin-top:34px}
-.dark .sub{font:400 19px/1.45 var(--display);margin-top:16px;max-width:30ch;color:#d9d6cf}
-.join{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:34px;padding:22px 22px;background:var(--paper);color:var(--ink);
-  text-decoration:none;font:600 12.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:background .4s,color .4s}
-.join b{font:400 30px/1 var(--display);transition:transform .4s}
-.join:hover b{transform:translateX(6px)}
-.join.live{animation:pulse 2s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(246,245,241,.16)}}
-.status{font:italic 400 18px/1.4 var(--display);margin-top:14px;color:#d9d6cf;min-height:26px;text-wrap:pretty}
-.status.on{color:#fff}
-.copy{appearance:none;background:none;border:0;border-bottom:1px solid #8d8a84;color:#bdb9b1;cursor:pointer;margin-top:14px;padding:2px 0;
-  font:600 10.5px var(--sans);letter-spacing:.12em;text-transform:uppercase}
-.place{font:400 clamp(30px,8vw,44px)/1.1 var(--display);margin-top:26px}
-.place small{display:block;font:400 18px/1.4 var(--display);color:#d9d6cf;margin-top:8px}
-.dark .links a{border-color:var(--paper);color:var(--paper)}
-
-/* ---------- Colofón ---------- */
-footer{padding:46px 0 64px}
-footer .sign{font:italic 400 26px var(--display);margin:18px 0 16px}
-footer .names{width:min(78%,360px)}
-.colophon{display:flex;justify-content:space-between;margin-top:34px;padding-top:10px;border-top:1px solid var(--hair);
-  font:500 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
-
-/* Brillo metalizado: el degradado se recorta con la forma exacta del logo y se mueve con la inclinación */
+/* Brillo metalizado del monograma */
 .foil{position:relative;display:block}
 .foil > img{width:100%;display:block}
 .foil > i{display:none}
@@ -177,103 +143,73 @@ footer .names{width:min(78%,360px)}
     background-position:calc(var(--fx,.5) * 100%) calc(var(--fy,.5) * 100%)}
 }
 :root{
-  --metal-negro:linear-gradient(115deg,#111 0%,#111 42%,#36322e 46%,#857e75 49%,#d6cfc4 50%,#857e75 51%,#36322e 54%,#111 58%,#111 100%);
+  --metal-negro:linear-gradient(115deg,#141312 0%,#141312 42%,#36322e 46%,#857e75 49%,#d6cfc4 50%,#857e75 51%,#36322e 54%,#141312 58%,#141312 100%);
   --metal-oro:linear-gradient(115deg,#7d5f2c 0%,#b8924c 16%,#e9d39a 28%,#9c7a3e 38%,#c9a45c 44%,#fff4d2 50%,#c9a45c 56%,#8a6a34 66%,#d8bb76 78%,#f2e2b0 88%,#8a6a34 100%);
   --metal-plata:linear-gradient(115deg,#55524f 0%,#8c8985 16%,#d9d6d1 28%,#77736f 38%,#a9a5a0 44%,#ffffff 50%,#a9a5a0 56%,#6b6763 66%,#c3bfba 78%,#eeebe6 88%,#5d5a56 100%);
   --metal:var(--metal-negro);
 }
 body.m-oro{--metal:var(--metal-oro)} body.m-plata{--metal:var(--metal-plata)}
 
-/* Generador de links (?generar) */
-#gen{display:none;max-width:620px;margin:auto;padding:0 var(--pad) 60px}
-#gen h2{font:italic 400 48px/1 var(--display);margin:26px 0 20px}
-#gen label{display:block;margin-top:18px;font:500 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase}
-#gen input,#gen select{width:100%;margin-top:6px;padding:11px 0;border:0;border-bottom:1px solid var(--hair);background:transparent;font:400 22px var(--display);color:var(--ink);border-radius:0}
-#gen .out{margin-top:26px;padding:14px;border:1px solid var(--hair);word-break:break-all;font-size:13px;user-select:all}
-#gen .note{font-size:13px;color:var(--grey);margin-top:18px}
-body.gen main,body.gen #cover{display:none}
+/* Entrada */
+.scene{animation:in 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+
+/* Generador (?generar) */
+#gen{display:none;width:min(560px,calc(100vw - 40px));background:var(--card);border-radius:14px;padding:26px 22px;position:relative}
+#gen h2{font:italic 400 32px/1 var(--serif);margin:10px 0 14px}
+#gen label{display:block;margin-top:16px}
+#gen input,#gen select{width:100%;margin-top:6px;padding:10px 0;border:0;border-bottom:1px solid var(--ink);background:transparent;font:400 19px var(--serif);color:var(--ink);border-radius:0}
+#gen .out{margin-top:20px;padding:12px;border:1px dashed var(--rule);word-break:break-all;font:400 12px var(--mono);user-select:all}
+#gen .links{justify-content:flex-start}
+#gen .note{font-size:12px;color:var(--grey);margin-top:14px}
+body.gen .scene,body.gen .hint,body.gen .sign{display:none}
 body.gen #gen{display:block}
 
-@media (min-width:700px){
-  .cover-mono .foil{right:-8%}
-  .side{width:34%}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}.line{transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body class="closed">
+<body>
 
-<!-- ===== Portada: no revela nada hasta abrir ===== -->
-<div id="cover">
-  <div class="mast"><span>Edición única</span><span>Nº 01</span></div>
-  <div class="cover-mono" id="coverMono"></div>
-  <div class="cover-txt">
-    <small id="toLabel">Para</small>
-    <h1 id="to"></h1>
-    <p id="toLine">Tienes una invitación.</p>
-    <button class="openbtn" id="openBtn"><span>Abrir</span><b>→</b></button>
-  </div>
+<p class="hint" id="hint">Tienes un pase</p>
+
+<div class="scene">
+  <article class="ticket" id="ticket">
+    <!-- Cara visible (no revela nada) -->
+    <div class="part top">
+      <div class="row"><span id="passNo"></span><span id="admits"></span></div>
+      <div class="mono-wrap" id="mono"></div>
+      <div class="center">
+        <p class="lbl">Invitado</p>
+        <p class="guest" id="guest"></p>
+      </div>
+      <button class="openbtn" id="openBtn"><span>Abrir pase</span><b>→</b></button>
+    </div>
+
+    <!-- Se despliega al abrir -->
+    <div class="fold"><div>
+      <div class="perf"></div>
+      <div class="part">
+        <p class="lbl">Matrimonio civil</p>
+        <h1 class="title">Nos <em>casamos</em></h1>
+        <div id="names"></div>
+        <div class="grid" id="grid"></div>
+        <p class="msg" id="msg"></p>
+        <div class="count"><span>Faltan</span><span id="count"></span></div>
+      </div>
+      <div class="perf"></div>
+      <div class="part stub" id="stub"></div>
+    </div></div>
+  </article>
 </div>
 
-<main>
-  <!-- 1 · La fecha -->
-  <div class="wrap p1" id="p1">
-    <div class="mast rv"><img id="mastMono" alt=""><span>Edición única</span><span>Nº 01</span></div>
-    <div class="dates">
-      <span class="num rv" id="dd"></span>
-      <div class="row2">
-        <div class="side rv" id="side"></div>
-        <span class="num b rv" id="mm"></span>
-      </div>
-    </div>
-    <div class="headline rv">
-      <h2 id="h2"></h2>
-      <div id="names1"></div>
-    </div>
-  </div>
-
-  <!-- 2 · La noticia -->
-  <section class="wrap rv">
-    <div class="label"><span>01 — La noticia</span><i>p. 2</i></div>
-    <p class="story" id="story"></p>
-    <div class="quote"><q id="quote"></q><cite id="cite"></cite></div>
-  </section>
-
-  <!-- 3 · Faltan -->
-  <section class="wrap rv">
-    <div class="label"><span>02 — Faltan</span><i>p. 3</i></div>
-    <div class="left"><span class="big" id="days"></span><span class="unit" id="daysUnit"></span></div>
-    <div class="clock" id="clock"></div>
-    <p class="when" id="when"></p>
-  </section>
-
-  <!-- 4 · Cómo acompañarnos -->
-  <section class="wrap rv">
-    <div class="label"><span id="howTitle"></span><i>p. 4</i></div>
-    <ol class="idx" id="idx"></ol>
-  </section>
-
-  <!-- 5 · Entrar (página negra) -->
-  <div class="dark" id="dark">
-    <div class="wrap">
-      <div class="mast"><img id="mastMono2" alt=""><span id="darkMast"></span><span>p. 5</span></div>
-      <div id="act"></div>
-    </div>
-  </div>
-
-  <footer class="wrap rv">
-    <p class="sign">Con todo nuestro cariño,</p>
-    <div id="names2"></div>
-    <div class="colophon"><span>Edición única</span><span id="colo"></span></div>
-  </footer>
-</main>
+<p class="sign" id="sign"></p>
 
 <!-- Generador de links -->
 <div id="gen">
-  <div class="mast"><span>Solo para los novios</span><span>Generador</span></div>
-  <h2>Nueva invitación</h2>
-  <label>Nombre como se saluda <input id="gName" placeholder="Tía Martha · Familia Pérez"></label>
-  <label>Tipo
+  <div class="row"><span>Solo para los novios</span><span>Generador</span></div>
+  <h2>Nuevo pase</h2>
+  <label class="lbl">Nombre como se saluda <input id="gName" placeholder="Tía Martha · Familia Pérez"></label>
+  <label class="lbl">Tipo
     <select id="gType"><option value="v">Virtual (videollamada)</option><option value="p">Presencial (con dirección)</option></select>
   </label>
   <div class="out" id="gOut"></div>
@@ -282,7 +218,7 @@ body.gen #gen{display:block}
     <a id="gWa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
     <a id="gOpen" target="_blank" rel="noopener">Ver</a>
   </div>
-  <p class="note">Sin nombre, el link es la invitación general (virtual), sin saludo personal.</p>
+  <p class="note">Sin nombre, el link es el pase general (virtual), sin saludo personal.</p>
 </div>
 
 <script>
@@ -299,65 +235,50 @@ let G = { n:"", t:"v" };
 try { if (qs.get("i")) G = Object.assign(G, b64d(qs.get("i"))); } catch(e) {}
 const presencial = G.t === "p";
 const plural = presencial || /^(familia|flia|tíos|tios|abuelos|primos|papás|papas)\b/i.test(G.n || "");
-const T = plural
-  ? { te:"los", tu:"su", eres:"son", ti:"ustedes", tienes:"Tienen", acompanas:"Cómo acompañarnos", esperamos:"Los esperamos" }
-  : { te:"te", tu:"tu", eres:"eres", ti:"ti", tienes:"Tienes", acompanas:"Cómo acompañarnos", esperamos:"Te esperamos" };
 
 /* ---------- Fechas ---------- */
 const TZ = "America/Bogota";
 const fmt = (d, o, tz) => d.toLocaleString("es", Object.assign(tz ? {timeZone:tz} : {}, o));
-const nb = s => s.replace(/\s/g, " ");   // "4:00 p. m." nunca se parte en dos renglones
+const nb = s => s.replace(/\s/g, " ");
 const horaRaw = fmt(start, {hour:"numeric", minute:"2-digit", hour12:true}, TZ);
 const hora = nb(horaRaw);
 const diaSemana = fmt(start, {weekday:"long"}, TZ);
-const Dia = diaSemana.charAt(0).toUpperCase() + diaSemana.slice(1);
-const mes = fmt(start, {month:"long"}, TZ);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const otraZona = fmt(start, {hour:"numeric", minute:"2-digit", hour12:true}) !== horaRaw;
-const horaLocal = otraZona ? fmt(start, {weekday:"long"}) + " " + nb(fmt(start, {hour:"numeric", minute:"2-digit", hour12:true})) : "";
+const horaLocal = otraZona ? nb(fmt(start, {weekday:"short", hour:"numeric", minute:"2-digit", hour12:true})) : "";
+const p2 = n => String(n).padStart(2, "0");
 
-/* ---------- Logos (con brillo metalizado) ---------- */
+/* ---------- Cara del boleto ---------- */
+// número de pase estable por invitado (derivado del nombre)
+let h = 7; for (const ch of (G.n || "general")) h = (h * 31 + ch.charCodeAt(0)) % 997;
+const pase = String(1 + h % 199).padStart(3, "0");
+$("passNo").textContent = `Pase Nº ${pase}`;
+$("admits").textContent = plural ? "Fila 1 · Familia" : "Fila 1";
 const alt = `${N[0]} & ${N[1]}`;
-const foil = (src, a, cls = "") => `<span class="foil on ${cls}" style="--m:url('${esc(src)}')"><img src="${esc(src)}" alt="${esc(a)}"><i></i></span>`;
-$("coverMono").innerHTML = foil(C.monograma, alt);
-$("names1").innerHTML = foil(C.nombres, alt, "names");
-$("names2").innerHTML = foil(C.nombres, alt, "names");
-$("mastMono").src = $("mastMono2").src = C.monograma;
+const foil = (src, a) => `<span class="foil on" style="--m:url('${esc(src)}')"><img src="${esc(src)}" alt="${esc(a)}"><i></i></span>`;
+$("mono").innerHTML = foil(C.monograma, alt);
+$("names").innerHTML = `<div class="names">${foil(C.nombres, alt)}</div>`;
+$("guest").textContent = G.n || (plural ? "Para ustedes" : "Para ti");
+$("hint").textContent = plural ? "Tienen un pase" : "Tienes un pase";
 const brillo = qs.get("brillo") || C.brillo || "negro";
 if (brillo === "no") document.querySelectorAll(".foil").forEach(f => f.classList.remove("on"));
 else document.body.classList.add("m-" + brillo);
 
-/* ---------- Portada ---------- */
-$("to").textContent = G.n || (plural ? "ustedes" : "ti");
-$("toLine").textContent = `${T.tienes} una invitación.`;
-
-/* ---------- 1 · La fecha ---------- */
-$("dd").textContent = fmt(start, {day:"2-digit"}, TZ);
-$("mm").textContent = fmt(start, {month:"2-digit"}, TZ);
-$("side").innerHTML = `${esc(Dia)}<br>${esc(hora)}<br>${esc(C.zonaNombre)}<em>${esc(fmt(start,{day:"numeric"},TZ))} de ${esc(mes)}, ${fmt(start,{year:"numeric"},TZ)}</em>`;
-$("h2").textContent = "Nos casamos.";
-
-/* ---------- 2 · La noticia ---------- */
-$("story").innerHTML = presencial
-  ? `La sala donde celebraremos nuestro matrimonio civil es pequeña y, por cuestiones de espacio, solo permite unas pocas personas.`
-  : `La sala donde celebraremos nuestro matrimonio civil es pequeña y, por cuestiones de espacio, solo permite unas pocas personas. Pero ${T.eres} parte de este día y no queremos celebrarlo sin ${T.ti}.`;
-$("quote").innerHTML = presencial ? "Nos hace muy felices que ustedes estén ahí." : `${T.tu === "su" ? "Su" : "Tu"} lugar en primera&nbsp;fila: ${T.tu}&nbsp;pantalla.`;
-$("cite").textContent = `— ${N[0]} & ${N[1]}`;
-
-/* ---------- 3 · Faltan ---------- */
-$("when").innerHTML = `${esc(Dia)}, ${esc(fmt(start,{day:"numeric"},TZ))} de ${esc(mes)} · ${esc(hora)}<br><span>${esc(C.zonaNombre)}</span>`
-  + (horaLocal ? `<br><span>En ${T.tu} zona: ${esc(horaLocal)}</span>` : "")
-  + (presencial ? "" : `<br><span>En vivo por ${esc(C.plataforma)}</span>`);
-const p2 = n => String(n).padStart(2, "0");
-function tick(){
-  let s = Math.max(0, Math.floor((start - Date.now()) / 1000));
-  const d = Math.floor(s / 86400); s -= d * 86400;
-  const h = Math.floor(s / 3600); s -= h * 3600;
-  const m = Math.floor(s / 60); s -= m * 60;
-  if (d > 0) { $("days").textContent = d; $("daysUnit").textContent = d === 1 ? "día" : "días"; }
-  else { $("days").textContent = h; $("daysUnit").textContent = h === 1 ? "hora" : "horas"; }
-  $("clock").innerHTML = `<div><b>${p2(h)}</b>horas</div><div><b>${p2(m)}</b>min</div><div><b>${p2(s)}</b>seg</div>`;
-  liveState();
-}
+/* ---------- Datos del pase ---------- */
+const fecha = `${cap(fmt(start,{weekday:"short"},TZ).replace(".",""))} ${fmt(start,{day:"2-digit"},TZ)} ${fmt(start,{month:"short"},TZ).replace(".","")}`;
+const cells = presencial ? [
+  ["Fila", "1"], ["Asiento", "Reservado"], ["Sala", "Presencial"],
+  ["Fecha", fecha], ["Hora", hora], ["Zona", "Colombia"],
+  ["Lugar", `${esc(C.lugar)}<br><span style="font-size:13px;color:var(--grey)">${esc(C.direccion)}</span>`, "wide"]
+] : [
+  ["Fila", "1"], ["Asiento", plural ? "Su casa" : "Tu casa"], ["Sala", "En vivo"],
+  ["Fecha", fecha], ["Hora", hora], ["Zona", "Colombia"]
+];
+if (horaLocal) cells.push([`En ${plural ? "su" : "tu"} zona`, horaLocal, "wide"]);
+$("grid").innerHTML = cells.map(([k, v, c]) => `<div class="${c || ""}"><span class="lbl">${k}</span><b>${v}</b></div>`).join("");
+$("msg").innerHTML = presencial
+  ? `La sala donde celebraremos nuestro matrimonio civil es pequeña y, por cuestiones de espacio, solo permite unas pocas personas. <em>Nos hace muy felices que ustedes estén ahí.</em>`
+  : `La sala donde celebraremos nuestro matrimonio civil es pequeña y, por cuestiones de espacio, solo permite unas pocas personas. Pero ${plural ? "son" : "eres"} parte de este día, así que ${plural ? "les" : "te"} guardamos un lugar en primera&nbsp;fila: <em>${plural ? "su" : "tu"}&nbsp;pantalla.</em>`;
 
 /* ---------- Calendario ---------- */
 const titulo = `Matrimonio civil · ${N[0]} & ${N[1]}`;
@@ -373,62 +294,58 @@ function ics(){
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([txt], {type:"text/calendar"})); a.download = "invitacion.ics"; a.click();
 }
-const cal = `<div class="links"><a href="${esc(gcal)}" target="_blank" rel="noopener">Google Calendar ↗</a><button type="button" data-ics>iPhone / Outlook ↓</button></div>`;
 
-/* ---------- 4 · Cómo acompañarnos ---------- */
-$("howTitle").textContent = `03 — ${T.acompanas}`;
-const steps = presencial ? [
-  ["Agéndenlo", `Un recordatorio para no olvidar la hora.${cal}`],
-  ["Lleguen con tiempo", "La ceremonia es breve y empieza puntual; les pedimos estar unos minutos antes."],
-  ["Vengan elegantes", "Será una ceremonia sencilla, pero queremos recordarla bonita."]
+/* ---------- Talón ---------- */
+const terms = presencial ? [
+  "Llegar unos minutos antes: la ceremonia es breve y empieza puntual.",
+  "Venir elegantes: será sencilla, pero queremos recordarla bonita."
 ] : plural ? [
-  ["Agéndenlo", `Así les llega un recordatorio con el link listo, 15 minutos antes.${cal}`],
-  ["Conéctense 10 minutos antes", "La ceremonia es breve y empieza puntual. Entren con el micrófono apagado."],
-  ["Tengan una copa a la mano", "Al final brindaremos juntos, cada uno desde su casa."],
-  ["Pónganse elegantes", "Nosotros sí los vamos a ver: enciendan la cámara y regálennos una sonrisa."]
+  "Conectarse 10 minutos antes, con el micrófono apagado.",
+  "Tener una copa a la mano: al final brindaremos juntos.",
+  "Vestirse elegantes: nosotros sí los vemos, enciendan la cámara."
 ] : [
-  ["Agéndalo", `Así te llega un recordatorio con el link listo, 15 minutos antes.${cal}`],
-  ["Conéctate 10 minutos antes", "La ceremonia es breve y empieza puntual. Entra con el micrófono apagado."],
-  ["Ten una copa a la mano", "Al final brindaremos juntos, cada uno desde su casa."],
-  ["Ponte elegante", "Nosotros sí te vamos a ver: enciende la cámara y regálanos una sonrisa."]
+  "Conectarte 10 minutos antes, con el micrófono apagado.",
+  "Tener una copa a la mano: al final brindaremos juntos.",
+  "Vestirte elegante: nosotros sí te vemos, enciende la cámara."
 ];
-$("idx").innerHTML = steps.map(([h, p], i) => `<li><span class="n">${p2(i + 1)}</span><div><h3>${h}</h3><p>${p}</p></div></li>`).join("");
-
-/* ---------- 5 · Página negra ---------- */
-$("darkMast").textContent = presencial ? "Dónde" : "En vivo";
-if (presencial) {
-  $("act").innerHTML = `
-    <h2>${T.esperamos}.</h2>
-    <p class="place">${esc(C.lugar)}<small>${esc(C.direccion)}</small></p>
-    ${C.mapa ? `<a class="join" href="${esc(C.mapa)}" target="_blank" rel="noopener"><span>Cómo llegar</span><b>→</b></a>` : ""}`;
-} else {
-  $("act").innerHTML = `
-    <h2>${T.esperamos}.</h2>
-    <p class="sub">El ${esc(diaSemana)} ${esc(fmt(start,{day:"numeric"},TZ))} a las ${esc(hora)}, este botón ${plural ? "los" : "te"} lleva directo a la llamada.</p>
-    <a class="join" id="joinBtn" href="${esc(C.enlaceVideo)}" target="_blank" rel="noopener"><span>Entrar a la llamada</span><b>→</b></a>
+// código de barras decorativo, único por invitado
+let bars = "", x = 0, r = h + 11;
+while (x < 200) { r = (r * 73 + 41) % 101; const w = 1 + r % 3; if (r % 2) bars += `<rect x="${x}" width="${w}" height="30"/>`; x += w + 1 + (r % 2); }
+const barcode = `<div class="barcode"><svg viewBox="0 0 200 30" preserveAspectRatio="none" fill="#141312">${bars}</svg><span>HE·041226<br>${pase}·F1</span></div>`;
+const calLinks = `<a href="${esc(gcal)}" target="_blank" rel="noopener">Google Calendar</a><button type="button" data-ics>iPhone / Outlook</button>`;
+$("stub").innerHTML = presencial ? `
+    ${C.mapa ? `<a class="enter" href="${esc(C.mapa)}" target="_blank" rel="noopener"><span>Cómo llegar</span><b>→</b></a>` : ""}
+    <div class="links">${calLinks}</div>
+    <div class="terms"><p class="lbl">Condiciones del pase</p><ol>${terms.map(t => `<li>${t}</li>`).join("")}</ol></div>
+    ${barcode}` : `
+    <a class="enter" id="joinBtn" href="${esc(C.enlaceVideo)}" target="_blank" rel="noopener"><span>Entrar a la llamada</span><b>→</b></a>
     <p class="status" id="liveTxt"></p>
-    <button class="copy" id="copyLink">Copiar el link de la llamada</button>`;
-  $("copyLink").onclick = () => navigator.clipboard.writeText(C.enlaceVideo).then(() => { $("copyLink").textContent = "¡Link copiado!"; setTimeout(() => $("copyLink").textContent = "Copiar el link de la llamada", 1600); });
-}
+    <div class="links">${calLinks}<button type="button" id="copyLink">Copiar link</button></div>
+    <div class="terms"><p class="lbl">Condiciones del pase</p><ol>${terms.map(t => `<li>${t}</li>`).join("")}</ol></div>
+    ${barcode}`;
+if ($("copyLink")) $("copyLink").onclick = () => navigator.clipboard.writeText(C.enlaceVideo).then(() => { $("copyLink").textContent = "¡Copiado!"; setTimeout(() => $("copyLink").textContent = "Copiar link", 1600); });
+$("sign").textContent = `Con todo nuestro cariño, ${N[0]} & ${N[1]}`;
+$("sign").hidden = true;
+
 function liveState(){
   const btn = $("joinBtn"), s = $("liveTxt"); if (!btn) return;
   const now = Date.now(), open = start - C.abrirAntes * 60000;
-  if (now < open) { s.className = "status"; s.textContent = `La llamada se abre ${C.abrirAntes} minutos antes.`; btn.classList.remove("live"); }
+  if (now < open) { s.className = "status"; s.textContent = `Se abre ${C.abrirAntes} minutos antes de las ${hora.replace(/\.$/, "")}.`; btn.classList.remove("live"); }
   else if (now < end) { s.className = "status on"; s.textContent = now < start ? "Ya puedes entrar: estamos por comenzar." : "Estamos en vivo ahora mismo."; btn.classList.add("live"); }
   else { s.className = "status"; s.textContent = "Gracias por acompañarnos en este día."; btn.classList.remove("live"); }
 }
-$("colo").textContent = `${mes.charAt(0).toUpperCase() + mes.slice(1)} ${fmt(start,{year:"numeric"},TZ)}`;
-
-/* ---------- Abrir ---------- */
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.12});
-function reveal(){
-  $("cover").classList.add("gone"); document.body.classList.remove("closed");
-  document.querySelectorAll(".rv").forEach((el, i) => { if (el.closest(".p1")) setTimeout(() => el.classList.add("in"), 350 + i * 180); else io.observe(el); });
+function tick(){
+  let s = Math.max(0, Math.floor((start - Date.now()) / 1000));
+  const d = Math.floor(s / 86400); s -= d * 86400;
+  const hh = Math.floor(s / 3600); s -= hh * 3600;
+  const m = Math.floor(s / 60); s -= m * 60;
+  $("count").textContent = `${d ? d + (d === 1 ? " día · " : " días · ") : ""}${p2(hh)}:${p2(m)}:${p2(s)}`;
+  liveState();
 }
 
-/* ---------- Brillo: inclinación del celular, mouse o destello automático ---------- */
+/* ---------- Brillo + leve inclinación 3D del boleto ---------- */
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let tx = .5, ty = .5, cx = -.2, cy = .5, lastInput = -1e9, sweepAt = -1e9;
+let tx = .5, ty = .5, cx = -.2, cy = .5, lastInput = -1e9, sweepAt = -1e9, gx = 0, gy = 0;
 const clamp = v => Math.max(-.25, Math.min(1.25, v));
 addEventListener("deviceorientation", e => {
   if (e.gamma == null) return;
@@ -436,29 +353,37 @@ addEventListener("deviceorientation", e => {
 });
 addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; tx = clamp(1.1 - e.clientX / innerWidth * 1.2); ty = clamp(1 - e.clientY / innerHeight); lastInput = performance.now(); });
 function shine(t){
-  let x, y;
+  let x, y; const active = t - lastInput < 2500;
   const s = (t - sweepAt) / 1300;
   if (s >= 0 && s < 1) { const k = s*s*(3-2*s); x = 1.25 - k*1.5; y = .5; cx = x; cy = y; }
-  else if (t - lastInput < 2500) { x = tx; y = ty; }
+  else if (active) { x = tx; y = ty; }
   else { const p = (t % 7000) / 7000; x = p < .3 ? 1.25 - (p / .3) * 1.5 : -.25; y = .5; if (p < .02) cx = x; }
   cx += (x - cx) * .09; cy += (y - cy) * .09;
   document.documentElement.style.setProperty("--fx", cx.toFixed(4));
   document.documentElement.style.setProperty("--fy", cy.toFixed(4));
+  // el boleto se inclina apenas (máx. ~5°) siguiendo el celular
+  const ax = active ? (ty - .5) * -9 : 0, ay = active ? (tx - .5) * -9 : 0;
+  gx += (ax - gx) * .08; gy += (ay - gy) * .08;
+  $("ticket").style.transform = `rotateX(${gx.toFixed(2)}deg) rotateY(${gy.toFixed(2)}deg)`;
   requestAnimationFrame(shine);
 }
 if (qs.has("fx")) { tx = cx = +qs.get("fx"); ty = cy = .5; lastInput = 1e12; }
 if (!still && brillo !== "no") requestAnimationFrame(shine);
 
+/* ---------- Abrir el pase ---------- */
+function reveal(){
+  $("ticket").classList.add("open"); $("sign").hidden = false;
+  $("hint").textContent = "Fila 1 · Primera fila";
+}
 async function open(){
   try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch(_) {}
-  if (still) return reveal();
   sweepAt = performance.now();
-  setTimeout(reveal, 900);
+  reveal();
 }
 
 /* ---------- Arranque ---------- */
 if (qs.has("generar")) {
-  document.body.classList.add("gen"); document.body.classList.remove("closed");
+  document.body.classList.add("gen");
   const base = location.origin + location.pathname;
   const upd = () => {
     const n = $("gName").value.trim(), t = $("gType").value;
