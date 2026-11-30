@@ -373,7 +373,7 @@ if (!still && brillo !== "no") requestAnimationFrame(shine);
 /* ---------- Abrir el pase ---------- */
 function reveal(){
   $("ticket").classList.add("open"); $("sign").hidden = false;
-  $("hint").textContent = "Fila 1 · Primera fila";
+  $("hint").textContent = "Primera fila";
 }
 async function open(){
   try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch(_) {}
