@@ -124,9 +124,9 @@ body:has(.ticket:not(.open)){justify-content:center;padding-bottom:12vh}
 .links a,.links button{appearance:none;background:none;border:0;border-bottom:1px solid var(--rule);padding:2px 0;cursor:pointer;color:var(--ink);text-decoration:none;
   font:500 10px var(--sans);letter-spacing:.14em;text-transform:uppercase}
 .terms{margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)}
-.terms ol{list-style:none;counter-reset:t;margin-top:6px}
-.terms li{counter-increment:t;display:grid;grid-template-columns:18px 1fr;font-size:12px;line-height:1.45;color:#4a4743;padding:3px 0;text-wrap:pretty}
-.terms li::before{content:counter(t) ".";font:500 11px var(--mono);color:var(--grey)}
+.terms ol{list-style:none;margin-top:8px}
+.terms li{font:italic 400 15.5px/1.45 var(--serif);font-variation-settings:"opsz" 14;color:#2a2826;padding:4px 0;text-wrap:pretty}
+.terms li + li{border-top:1px solid var(--rule);margin-top:4px;padding-top:8px}
 .barcode{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px}
 .barcode svg{height:30px;width:58%}
 .barcode span{font:400 9.5px var(--mono);letter-spacing:.1em;color:var(--grey);text-align:right}
@@ -301,16 +301,14 @@ function ics(){
 
 /* ---------- Talón ---------- */
 const terms = presencial ? [
-  "Llegar unos minutos antes: la ceremonia es breve y empieza puntual.",
-  "Venir lindos: será sencilla, pero queremos recordarla bonita."
+  "Lleguen unos minutos antes: la ceremonia es breve y empieza puntual.",
+  "Alístense para el momento: queremos recordarlo bonito con ustedes."
 ] : plural ? [
-  "Conectarse 10 minutos antes, con el micrófono apagado.",
-  "Tener una copa a la mano para brindar por nosotros cuando digamos «sí».",
-  "Ponerse lindos y encender la cámara: nosotros también los vamos a ver."
+  "Tengan una copa a la mano para brindar por nosotros.",
+  "Alístense para el momento y enciendan la cámara: nosotros también los vamos a ver."
 ] : [
-  "Conectarte 10 minutos antes, con el micrófono apagado.",
-  "Tener una copa a la mano para brindar por nosotros cuando digamos «sí».",
-  "Arreglarte bonito y encender la cámara: nosotros también te vamos a ver."
+  "Ten una copa a la mano para brindar por nosotros.",
+  "Alístate para el momento y enciende la cámara: nosotros también te vamos a ver."
 ];
 // código de barras decorativo, único por invitado
 let bars = "", x = 0, r = h + 11;
@@ -320,12 +318,12 @@ const calLinks = `<a href="${esc(gcal)}" target="_blank" rel="noopener">Google C
 $("stub").innerHTML = presencial ? `
     ${C.mapa ? `<a class="enter" href="${esc(C.mapa)}" target="_blank" rel="noopener"><span>Cómo llegar</span><b>→</b></a>` : ""}
     <div class="links">${calLinks}</div>
-    <div class="terms"><p class="lbl">Condiciones del pase</p><ol>${terms.map(t => `<li>${t}</li>`).join("")}</ol></div>
+    <div class="terms"><p class="lbl">Para acompañarnos</p><ol>${terms.map(t => `<li>${t}</li>`).join("")}</ol></div>
     ${barcode}` : `
     <a class="enter" id="joinBtn" href="${esc(C.enlaceVideo)}" target="_blank" rel="noopener"><span>Entrar a la llamada</span><b>→</b></a>
     <p class="status" id="liveTxt"></p>
     <div class="links">${calLinks}<button type="button" id="copyLink">Copiar link</button></div>
-    <div class="terms"><p class="lbl">Condiciones del pase</p><ol>${terms.map(t => `<li>${t}</li>`).join("")}</ol></div>
+    <div class="terms"><p class="lbl">Para acompañarnos</p><ol>${terms.map(t => `<li>${t}</li>`).join("")}</ol></div>
     ${barcode}`;
 if ($("copyLink")) $("copyLink").onclick = () => navigator.clipboard.writeText(C.enlaceVideo).then(() => { $("copyLink").textContent = "¡Copiado!"; setTimeout(() => $("copyLink").textContent = "Copiar link", 1600); });
 $("sign").textContent = `Con todo nuestro cariño, ${N[0]} & ${N[1]}`;
