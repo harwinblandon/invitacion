@@ -66,8 +66,8 @@ body:has(.ticket:not(.open)){justify-content:center;padding-bottom:12vh}
 .hint{position:relative;font:500 10px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--grey);margin-bottom:16px;text-align:center}
 
 /* El boleto */
-.scene{perspective:1000px;width:var(--w);position:relative}
-.ticket{position:relative;width:100%;transform-style:preserve-3d;transition:transform .25s ease-out;
+.scene{width:var(--w);position:relative}
+.ticket{position:relative;width:100%;
   filter:drop-shadow(0 1px 1px rgba(0,0,0,.08)) drop-shadow(0 14px 22px rgba(40,30,20,.16))}
 .part{position:relative;background:var(--card);padding:22px 22px}
 .part.top{border-radius:14px 14px 0 0;padding-bottom:20px}
@@ -345,7 +345,7 @@ function tick(){
 
 /* ---------- Brillo + leve inclinación 3D del boleto ---------- */
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let tx = .5, ty = .5, cx = -.2, cy = .5, lastInput = -1e9, sweepAt = -1e9, gx = 0, gy = 0;
+let tx = .5, ty = .5, cx = -.2, cy = .5, lastInput = -1e9, sweepAt = -1e9;
 const clamp = v => Math.max(-.25, Math.min(1.25, v));
 addEventListener("deviceorientation", e => {
   if (e.gamma == null) return;
@@ -361,10 +361,6 @@ function shine(t){
   cx += (x - cx) * .09; cy += (y - cy) * .09;
   document.documentElement.style.setProperty("--fx", cx.toFixed(4));
   document.documentElement.style.setProperty("--fy", cy.toFixed(4));
-  // el boleto se inclina apenas (máx. ~5°) siguiendo el celular
-  const ax = active ? (ty - .5) * -9 : 0, ay = active ? (tx - .5) * -9 : 0;
-  gx += (ax - gx) * .08; gy += (ay - gy) * .08;
-  $("ticket").style.transform = `rotateX(${gx.toFixed(2)}deg) rotateY(${gy.toFixed(2)}deg)`;
   requestAnimationFrame(shine);
 }
 if (qs.has("fx")) { tx = cx = +qs.get("fx"); ty = cy = .5; lastInput = 1e12; }
